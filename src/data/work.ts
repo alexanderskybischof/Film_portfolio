@@ -58,6 +58,43 @@ export const workCategories: WorkCategory[] = [
     cardImageObjectPosition: 'center 34%',
     projects: [
       {
+        slug: 'rage-room',
+        title: localized('Rage Room', 'Rage Room'),
+        videoType: 'local',
+        videoUrl: '',
+        thumbnail: {
+          src: `${assetPrefix}/rage-room-1.jpg`,
+          alt: localized('Rage Room preview', 'Rage Room のプレビュー'),
+          type: 'image',
+        },
+        stillFrames: [
+          {
+            src: `${assetPrefix}/rage-room-1.jpg`,
+            alt: localized('Rage Room still frame 1', 'Rage Room のスチル 1'),
+          },
+          {
+            src: `${assetPrefix}/rage-room-2.jpg`,
+            alt: localized('Rage Room still frame 2', 'Rage Room のスチル 2'),
+          },
+          {
+            src: `${assetPrefix}/rage-room-3.jpg`,
+            alt: localized('Rage Room still frame 3', 'Rage Room のスチル 3'),
+          },
+          {
+            src: `${assetPrefix}/rage-room-4.jpg`,
+            alt: localized('Rage Room still frame 4', 'Rage Room のスチル 4'),
+          },
+          {
+            src: `${assetPrefix}/rage-room-5.jpg`,
+            alt: localized('Rage Room still frame 5', 'Rage Room のスチル 5'),
+          },
+          {
+            src: `${assetPrefix}/rage-room-6.jpg`,
+            alt: localized('Rage Room still frame 6', 'Rage Room のスチル 6'),
+          },
+        ],
+      },
+      {
         slug: 'world-duck-family',
         title: localized('World Duck Family (2027)', 'ワールド・ダック・ファミリー (2027)'),
         description: localized(
@@ -224,8 +261,6 @@ export const workCategories: WorkCategory[] = [
         videoType: 'youtube',
         videoUrl: 'https://www.youtube.com/watch?v=-YG1HqFnbuU',
         credits: [
-          { role: localized('Director / DP', '監督 / 撮影'), name: 'Alex Bischof' },
-          { role: localized('Director / DP', '監督 / 撮影'), name: 'Tomoki Narukawa' },
           { role: localized('Talent', '出演'), name: 'Parker Hursty' },
         ],
         thumbnail: {
@@ -432,6 +467,8 @@ export type WorkCard = {
   projectSlug?: string;
   media?: WorkProject['thumbnail'];
   comingSoon?: boolean;
+  /** Extra note shown next to the label inside the pop-up only (not on the card), e.g. "Coming Soon". */
+  note?: LocalizedText;
   /** Which Archive filter this card falls under. */
   collection?: WorkCollection;
 };
@@ -440,7 +477,7 @@ export const selectedWorks: WorkCard[] = [
   {
     key: 'aigamo-kazoku',
     title: localized('Aigamo Kazoku', '合鴨家族'),
-    kind: localized('Documentary', 'ドキュメンタリー'),
+    kind: localized('Short Doc', '短編ドキュメンタリー'),
     categorySlug: 'short-films',
     projectSlug: 'aigamo-documentary',
   },
@@ -454,15 +491,18 @@ export const selectedWorks: WorkCard[] = [
   {
     key: 'world-duck-family',
     title: localized('World Duck Family', 'ワールド・ダック・ファミリー'),
-    kind: localized('Documentary', 'ドキュメンタリー'),
+    kind: localized('Short Doc', '短編ドキュメンタリー'),
     categorySlug: 'short-films',
     projectSlug: 'world-duck-family',
   },
   {
     key: 'rage-room',
     title: localized('Rage Room', 'Rage Room'),
-    kind: localized('Documentary', 'ドキュメンタリー'),
-    comingSoon: true,
+    kind: localized('Short Doc', '短編ドキュメンタリー'),
+    // Film still in progress: the pop-up says it's coming; the card just shows the label.
+    note: localized('Coming Soon', '近日公開'),
+    categorySlug: 'short-films',
+    projectSlug: 'rage-room',
   },
 ];
 

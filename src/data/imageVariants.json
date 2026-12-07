@@ -462,6 +462,60 @@
     ],
     "ratio": 0.6679
   },
+  "/rage-room-1.jpg": {
+    "base": "/img/rage-room-1",
+    "widths": [
+      640,
+      1280,
+      1444
+    ],
+    "ratio": 1.337
+  },
+  "/rage-room-2.jpg": {
+    "base": "/img/rage-room-2",
+    "widths": [
+      640,
+      1280,
+      1444
+    ],
+    "ratio": 1.337
+  },
+  "/rage-room-3.jpg": {
+    "base": "/img/rage-room-3",
+    "widths": [
+      640,
+      1280,
+      1444
+    ],
+    "ratio": 1.337
+  },
+  "/rage-room-4.jpg": {
+    "base": "/img/rage-room-4",
+    "widths": [
+      640,
+      1280,
+      1444
+    ],
+    "ratio": 1.337
+  },
+  "/rage-room-5.jpg": {
+    "base": "/img/rage-room-5",
+    "widths": [
+      640,
+      1280,
+      1444
+    ],
+    "ratio": 1.337
+  },
+  "/rage-room-6.jpg": {
+    "base": "/img/rage-room-6",
+    "widths": [
+      640,
+      1280,
+      1444
+    ],
+    "ratio": 1.337
+  },
   "/still12.png": {
     "base": "/img/still12",
     "widths": [

@@ -391,7 +391,12 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ variant = 'page', onClose
           )}
           {modalTitle}
         </h2>
-        {kind && <p className="project-modal__meta">{kind}</p>}
+        {kind && (
+          <p className="project-modal__meta">
+            {kind}
+            {card?.note && ` · ${getText(card.note, language)}`}
+          </p>
+        )}
       </div>
     );
 
