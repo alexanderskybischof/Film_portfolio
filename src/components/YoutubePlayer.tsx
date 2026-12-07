@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../i18n';
+import { responsiveImage } from '../utils/responsiveImage';
 
 type YoutubePlayerProps = {
   embedUrl: string;
@@ -32,8 +33,9 @@ const YoutubePlayer: React.FC<YoutubePlayerProps> = ({ embedUrl, title, poster }
       aria-label={language === 'ja' ? `${title} を再生` : `Play ${title}`}
     >
       <img
-        src={poster || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+        {...(poster ? responsiveImage(poster, '(max-width: 700px) 100vw, 1160px') : { src: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` })}
         alt=""
+        decoding="async"
         loading="lazy"
         draggable={false}
       />

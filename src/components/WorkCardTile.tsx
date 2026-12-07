@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getText, getWorkCardHref, getWorkCardMedia, type WorkCard } from '../data/work';
 import { useLanguage } from '../i18n';
+import { responsiveImage } from '../utils/responsiveImage';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -35,9 +36,10 @@ const WorkCardTile: React.FC<Props> = ({ card, index, className = '', style }) =
           <video src={media.src} muted playsInline autoPlay loop preload="metadata" aria-label={altText} />
         ) : (
           <img
-            src={media.src}
+            {...responsiveImage(media.src, '(max-width: 700px) 100vw, 50vw')}
             alt={altText}
             loading="lazy"
+            decoding="async"
             draggable={false}
             style={media.objectPosition ? { objectPosition: media.objectPosition } : undefined}
           />

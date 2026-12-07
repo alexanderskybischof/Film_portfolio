@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../i18n';
+import { responsiveImage } from '../utils/responsiveImage';
 
 type HomeClock = {
   place: {
@@ -257,7 +258,7 @@ const Home: React.FC = () => {
       <section className="info-hero">
         <div className="info-layout">
           <div className="info-photo-panel">
-            <img src={`${assetPrefix}/Alex.jpeg`} alt={copy.portraitAlt} className="info-photo" draggable={false} />
+            <img {...responsiveImage(`${assetPrefix}/Alex.jpeg`, '(max-width: 700px) 100vw, 50vw')} alt={copy.portraitAlt} className="info-photo" decoding="async" draggable={false} />
           </div>
           <div className="info-copy-panel">
             <p className="info-description">{copy.description}</p>

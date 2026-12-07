@@ -15,6 +15,7 @@ import {
   selectedWorks,
 } from '../data/work';
 import { useLanguage } from '../i18n';
+import { responsiveImage } from '../utils/responsiveImage';
 
 type ProjectDetailProps = {
   /** 'page' (default): a full page. 'modal': a pop-up over the page it was opened from. */
@@ -210,9 +211,10 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ variant = 'page', onClose
               >
                 <img
                   className={frame.solidBackground ? 'project-detail__still-image--solid' : undefined}
-                  src={frame.src}
+                  {...responsiveImage(frame.src, '(max-width: 700px) 100vw, 400px')}
                   alt={frameAlt}
                   loading="lazy"
+                  decoding="async"
                   draggable={false}
                 />
               </button>
@@ -326,7 +328,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ variant = 'page', onClose
                     aria-hidden={!isVisible}
                     tabIndex={isVisible ? 0 : -1}
                   >
-                    <img src={frame.src} alt={getText(frame.alt, language)} draggable={false} />
+                    <img {...responsiveImage(frame.src, '80vw')} alt={getText(frame.alt, language)} decoding="async" draggable={false} />
                   </button>
                 );
               })}

@@ -4,6 +4,7 @@ import useGalleryNavigation from '../hooks/useGalleryNavigation';
 import useGalleryScrollLock from '../hooks/useGalleryScrollLock';
 import SiteFooter from '../components/SiteFooter';
 import { useLanguage } from '../i18n';
+import { responsiveImage } from '../utils/responsiveImage';
 
 type Still = {
   id: string;
@@ -401,7 +402,7 @@ const Stills: React.FC = () => {
                 style={getFloatStyle(index)}
                 onClick={() => selectStill(still.id)}
               >
-                <img width={still.orientation === 'portrait' ? 800 : 1600} height={still.orientation === 'portrait' ? 1000 : 1050} src={still.src} alt={still.alt[language]} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+                <img width={still.orientation === 'portrait' ? 800 : 1600} height={still.orientation === 'portrait' ? 1000 : 1050} {...responsiveImage(still.src, '(max-width: 700px) 50vw, 25vw')} alt={still.alt[language]} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
                 <span className="stills-tile__meta">
                   <strong>{still.dateTaken ? formatStillDate(still.dateTaken) : null}</strong>
                   <small>{formatStillTags(still)}</small>
@@ -451,7 +452,7 @@ const Stills: React.FC = () => {
                     onClick={() => selectStill(still.id)}
                     aria-label={still.alt[language]}
                   >
-                    <img src={still.src} alt={still.alt[language]} draggable={false} />
+                    <img {...responsiveImage(still.src, '(max-width: 700px) 100vw, 70vw')} alt={still.alt[language]} decoding="async" draggable={false} />
                   </button>
                 );
               })}

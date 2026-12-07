@@ -10,6 +10,7 @@ import {
   type WorkCollection,
 } from '../data/work';
 import { useLanguage } from '../i18n';
+import { responsiveImage } from '../utils/responsiveImage';
 
 type Filter = 'all' | WorkCollection;
 type View = 'grid' | 'list';
@@ -181,8 +182,9 @@ const ArchiveSection: React.FC = () => {
               <img
                 key={card.key}
                 className={className}
-                src={media.src}
+                {...responsiveImage(media.src, '320px')}
                 alt=""
+                decoding="async"
                 draggable={false}
                 style={media.objectPosition ? { objectPosition: media.objectPosition } : undefined}
               />

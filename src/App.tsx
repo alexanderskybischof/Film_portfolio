@@ -4,13 +4,31 @@ import { getWorkSlugForProject } from './data/work';
 import './App.css';
 import { LanguageProvider, useLanguage } from './i18n';
 
-const Home = lazy(() => import('./pages/Home'));
-const Work = lazy(() => import('./pages/Work'));
-const Playground = lazy(() => import('./pages/Playground'));
-const PlaygroundTool = lazy(() => import('./pages/PlaygroundTool'));
-const Stills = lazy(() => import('./pages/Stills'));
-const Reel = lazy(() => import('./pages/Reel'));
-const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
+// Each page's code loads on its own, so the first visit stays light...
+const pageLoaders = {
+  home: () => import('./pages/Home'),
+  work: () => import('./pages/Work'),
+  playground: () => import('./pages/Playground'),
+  playgroundTool: () => import('./pages/PlaygroundTool'),
+  stills: () => import('./pages/Stills'),
+  reel: () => import('./pages/Reel'),
+  projectDetail: () => import('./pages/ProjectDetail'),
+};
+const Home = lazy(pageLoaders.home);
+const Work = lazy(pageLoaders.work);
+const Playground = lazy(pageLoaders.playground);
+const PlaygroundTool = lazy(pageLoaders.playgroundTool);
+const Stills = lazy(pageLoaders.stills);
+const Reel = lazy(pageLoaders.reel);
+const ProjectDetail = lazy(pageLoaders.projectDetail);
+
+// ...and once the first page is up, the rest load quietly in the background, so switching tabs
+// is instant (no blank moment, and the tab underline animates smoothly).
+const preloadAllPages = () => {
+  Object.values(pageLoaders).forEach((load) => {
+    load().catch(() => undefined);
+  });
+};
 
 type CursorSplash = {
   id: number;
@@ -139,6 +157,14 @@ const AppShell: React.FC = () => {
   const location = useLocation();
   // Set when a project was opened from a card: keep that page rendered underneath the pop-up.
   const backgroundLocation = (location.state as { backgroundLocation?: Location } | null)?.backgroundLocation;
+
+  // Load the other pages once the browser is idle after the first page is shown.
+  useEffect(() => {
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    if (idle) idle(preloadAllPages);
+    else window.setTimeout(preloadAllPages, 1200);
+  }, []);
+
   const isInfoActive = location.pathname === '/' || location.pathname === '/info';
   const navCopy =
   language === 'ja'
@@ -229,7 +255,7 @@ const AppShell: React.FC = () => {
 
 const App: React.FC = () => {
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <LanguageProvider>
         <AppShell />
       </LanguageProvider>
