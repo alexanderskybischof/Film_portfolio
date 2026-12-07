@@ -1,13 +1,15 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useLocation, useNavigate, useParams, type Location } from 'react-router-dom';
+import { getWorkSlugForProject } from './data/work';
 import './App.css';
 import { LanguageProvider, useLanguage } from './i18n';
 
 const Home = lazy(() => import('./pages/Home'));
 const Work = lazy(() => import('./pages/Work'));
+const Playground = lazy(() => import('./pages/Playground'));
+const PlaygroundTool = lazy(() => import('./pages/PlaygroundTool'));
 const Stills = lazy(() => import('./pages/Stills'));
 const Reel = lazy(() => import('./pages/Reel'));
-const WorkCategory = lazy(() => import('./pages/WorkCategory'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 
 type CursorSplash = {
@@ -110,28 +112,50 @@ const DotCursor: React.FC = () => {
   );
 };
 
+/* A project opened from a Work card: shown as a pop-up over the page it was opened from.
+   Closing goes back in history, so the browser's back button closes it too. */
+/* Old project links (/work/<category>/<project>) go to the new address (/work/<name>). */
+const OldProjectRedirect: React.FC = () => {
+  const { categorySlug, projectSlug } = useParams<{ categorySlug: string; projectSlug: string }>();
+  const slug = getWorkSlugForProject(categorySlug, projectSlug);
+  return <Navigate to={slug ? `/work/${slug}` : '/work'} replace />;
+};
+
+const ProjectModal: React.FC = () => {
+  const navigate = useNavigate();
+  return <ProjectDetail variant="modal" onClose={() => navigate(-1)} />;
+};
+
+/* A Playground tool opened from its card: a pop-up over the Playground, same as projects. */
+const PlaygroundToolModal: React.FC = () => {
+  const navigate = useNavigate();
+  return <PlaygroundTool variant="modal" onClose={() => navigate(-1)} />;
+};
+
 const AppShell: React.FC = () => {
   const assetPrefix = process.env.PUBLIC_URL || '';
   const grainStyle = { '--grain-url': `url(${assetPrefix}/noise.png)` } as React.CSSProperties;
   const { language, toggleLanguage } = useLanguage();
   const location = useLocation();
+  // Set when a project was opened from a card: keep that page rendered underneath the pop-up.
+  const backgroundLocation = (location.state as { backgroundLocation?: Location } | null)?.backgroundLocation;
   const isInfoActive = location.pathname === '/' || location.pathname === '/info';
   const navCopy =
   language === 'ja'
     ? {
         logoAlt: '木下アレックスのロゴ',
-        name: '木下アレックス',
         work: '作品',
         stills: 'スチル',
+        playground: 'プレイグラウンド',
         info: '情報',
         toggle: 'English',
         toggleAria: 'Switch site language to English',
       }
     : {
         logoAlt: 'Alex Bischof Logo',
-        name: 'ALEX BISCHOF',
         work: 'WORK',
         stills: 'STILLS',
+        playground: 'PLAYGROUND',
         info: 'INFO',
         toggle: '日本語',
         toggleAria: 'Switch site language to Japanese',
@@ -143,16 +167,23 @@ const AppShell: React.FC = () => {
       <nav className="navbar">
         <div className="nav-left">
           <Link to="/" className="nav-logo">
-            <img src="/AlexSkySignature2.png" alt={navCopy.logoAlt} draggable={false} />
+            <span
+              className="nav-logo-anim"
+              role="img"
+              aria-label={navCopy.logoAlt}
+              style={{ backgroundImage: `url(${process.env.PUBLIC_URL}/alexsky-logo-sprite.png)` }}
+            />
           </Link>
         </div>
-        <div className="nav-center">{navCopy.name}</div>
         <div className="nav-right">
           <NavLink to="/work" className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}>
             {navCopy.work}
           </NavLink>
           <NavLink to="/stills" className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}>
             {navCopy.stills}
+          </NavLink>
+          <NavLink to="/playground" className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}>
+            {navCopy.playground}
           </NavLink>
           <NavLink to="/info" className={`nav-link${isInfoActive ? ' nav-link--active' : ''}`}>
             {navCopy.info}
@@ -170,21 +201,27 @@ const AppShell: React.FC = () => {
       </nav>
 
       <Suspense fallback={null}>
-        <Routes>
+        <Routes location={backgroundLocation ?? location}>
           <Route path="/" element={<Home />} />
           <Route path="/info" element={<Home />} />
           <Route path="/work" element={<Work />} />
           <Route path="/stills" element={<Stills />} />
           <Route path="/work/reel" element={<Reel />} />
-          <Route
-            path="/work/personal"
-            element={<ProjectDetail fixedCategorySlug="personal" fixedProjectSlug="crossing-japan" />}
-          />
-          <Route path="/work/:categorySlug" element={<WorkCategory />} />
-          <Route path="/work/:categorySlug/:projectSlug" element={<ProjectDetail />} />
+          <Route path="/work/archive" element={<Navigate to="/work#archive" replace />} />
+          <Route path="/playground" element={<Playground />} />
+          <Route path="/playground/:toolSlug" element={<PlaygroundTool />} />
+          <Route path="/work/:workSlug" element={<ProjectDetail />} />
+          <Route path="/work/:categorySlug/:projectSlug" element={<OldProjectRedirect />} />
           <Route path="/contact" element={<Navigate to="/info" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+
+        {backgroundLocation && (
+          <Routes>
+            <Route path="/work/:workSlug" element={<ProjectModal />} />
+            <Route path="/playground/:toolSlug" element={<PlaygroundToolModal />} />
+          </Routes>
+        )}
       </Suspense>
     </div>
   );

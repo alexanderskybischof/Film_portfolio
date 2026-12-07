@@ -207,6 +207,17 @@ const stills: Still[] = [
 
 const tagLabels = ['all', ...tagOrder.filter((tag) => stills.some((still) => still.tags.includes(tag)))];
 
+// Names shown on the filter tabs (same tab style as the Work archive).
+const tagNames: Record<string, { en: string; ja: string }> = {
+  all: { en: 'All', ja: 'すべて' },
+  event: { en: 'Event', ja: 'イベント' },
+  food: { en: 'Food', ja: 'フード' },
+  doc: { en: 'Doc', ja: 'ドキュメンタリー' },
+  outdoors: { en: 'Outdoors', ja: '屋外' },
+  indoors: { en: 'Indoors', ja: '屋内' },
+  commercial: { en: 'Commercial', ja: 'コマーシャル' },
+};
+
 const formatStillDate = (dateTaken: string) => {
   const [year, month, day] = dateTaken.split('-');
 
@@ -350,14 +361,12 @@ const Stills: React.FC = () => {
     language === 'ja'
       ? {
           filterLabel: 'タグ',
-          all: 'all',
           previous: '前へ',
           next: '次へ',
           close: '閉じる',
         }
       : {
           filterLabel: 'Tags',
-          all: 'all',
           previous: 'Previous still',
           next: 'Next still',
           close: 'Close carousel',
@@ -368,16 +377,19 @@ const Stills: React.FC = () => {
       <div className="stills-stars" aria-hidden="true" />
       <div className="page-content page-content--stills">
         <header className="stills-header">
-          <label className="stills-filter-select">
-            <span>{copy.filterLabel}</span>
-            <select value={selectedTag} onChange={(event) => setFilter(event.target.value)}>
-              {tagLabels.map((tag) => (
-                <option key={tag} value={tag}>
-                  {tag === 'all' ? copy.all : tag}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="work-archive__tabs stills-filter-tabs" role="group" aria-label={copy.filterLabel}>
+            {tagLabels.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className={`work-archive__tab${selectedTag === tag ? ' is-active' : ''}`}
+                aria-pressed={selectedTag === tag}
+                onClick={() => setFilter(tag)}
+              >
+                {tagNames[tag]?.[language] ?? tag}
+              </button>
+            ))}
+          </div>
         </header>
 
         <section ref={galleryRef} className="stills-field" aria-label={language === 'ja' ? 'スチル一覧' : 'Still photographs'}>

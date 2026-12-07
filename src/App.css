@@ -151,7 +151,6 @@ select {
 }
 
 .nav-left,
-.nav-center,
 .nav-right {
   flex: 1 1 0;
 }
@@ -165,19 +164,30 @@ select {
   justify-content: flex-start;
 }
 
-.nav-logo img {
-  width: 140px;
-  height: auto;
-  margin-left: -50px;
+/* Animated "Alex Sky" logo: frames 339–352 packed into one horizontal sprite strip
+   (public/alexsky-logo-sprite.png, 14 frames, each 256x281). Plays at 8 fps, looping. */
+.nav-logo-anim {
+  --logo-w: 64px;
+  --logo-frames: 14;
+  display: block;
+  width: var(--logo-w);
+  height: calc(var(--logo-w) * 281 / 256);
   margin-top: 28px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: calc(var(--logo-w) * var(--logo-frames)) 100%;
+  animation: nav-logo-frames calc(var(--logo-frames) / 8 * 1s) steps(14) infinite;
 }
 
-.nav-center {
-  text-align: center;
-  font-size: 0.76rem;
-  letter-spacing: 0.26em;
-  color: var(--text-color);
-  white-space: nowrap;
+@keyframes nav-logo-frames {
+  to { background-position-x: calc(var(--logo-w) * var(--logo-frames) * -1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-logo-anim {
+    animation: none;
+    background-position-x: calc(var(--logo-w) * -8); /* frame 347, the full drawing */
+  }
 }
 
 .nav-right {
@@ -445,9 +455,7 @@ select {
 
 .info-content.visible,
 .info-image.visible,
-.work-fade.visible,
-.work-category-card.visible,
-.work-row.visible {
+.work-fade.visible {
   opacity: 1;
   transform: translateY(0);
 }
@@ -511,7 +519,6 @@ select {
 }
 
 .page--work h1,
-.page--contact h1,
 .page--project h1,
 .page--stills h1 {
   width: 100%;
@@ -579,70 +586,6 @@ select {
   display: flex;
   justify-content: flex-end;
   min-height: 24px;
-}
-
-.stills-filter-select {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.stills-filter-select::after {
-  content: '';
-  position: absolute;
-  right: 17px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-70%) rotate(45deg);
-  pointer-events: none;
-}
-
-.stills-filter-select span {
-  font-size: 0.68rem;
-  line-height: 1.4;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  flex-shrink: 0;
-}
-
-.stills-filter-select select {
-  appearance: none;
-  -webkit-appearance: none;
-  color-scheme: dark;
-  width: 160px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-color);
-  padding: 7px 36px 7px 10px;
-  font: inherit;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transition: background-color 0.28s ease, border-color 0.28s ease, opacity 0.28s ease;
-}
-
-.stills-filter-select select:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.5);
-  opacity: 0.9;
-}
-
-.stills-filter-select select:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.8);
-  outline-offset: 3px;
-}
-
-.stills-filter-select option {
-  background: #181818;
-  color: #fff;
 }
 
 .stills-carousel {
@@ -933,18 +876,6 @@ select {
   }
 }
 
-.contact-content {
-  text-align: center;
-  opacity: 0;
-  animation: contactFade 0.9s ease-out forwards;
-  animation-delay: 0.2s;
-}
-
-.contact-content p {
-  color: var(--text-color);
-  margin-top: 24px;
-}
-
 .contact-link {
   display: inline-block;
   margin-top: 12px;
@@ -978,158 +909,15 @@ select {
   transition: opacity 0.8s ease-out, transform 0.8s ease-out;
 }
 
-.work-categories {
-  margin-top: 56px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.work-category-card,
-.work-row {
-  position: relative;
-  display: block;
-  min-height: 180px;
-  color: inherit;
-  text-decoration: none;
-  background-color: transparent;
-  border: 0;
-  overflow: visible;
-  opacity: 0;
-  transform: translateY(35px);
-  transition: opacity 0.8s ease-out, transform 0.8s ease-out, filter 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.work-category-card {
-  min-height: 260px;
-}
-
-.work-category-card:hover,
-.work-row:hover {
-  transform: translateY(0) scale(1.01);
-  filter: brightness(1.02) saturate(0.82);
-  background-color: transparent;
-  box-shadow: none;
-}
-
-.work-category-card__label,
-.work-row__label {
-  position: absolute;
-  top: -18px;
-  left: -18px;
-  z-index: 2;
-  max-width: min(24vw, 320px);
-  padding: 12px 20px;
-  background: rgba(9, 10, 12, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  transition: background-color 0.28s ease, border-color 0.28s ease;
-}
-
-.work-category-card:nth-child(even) .work-category-card__label {
-  right: -18px;
-  left: auto;
-  text-align: right;
-}
-
-.work-row:nth-child(even) .work-row__label {
-  right: -18px;
-  left: auto;
-  text-align: right;
-}
-
-.work-category-card:hover .work-category-card__label,
-.work-row:hover .work-row__label {
-  background: rgba(9, 10, 12, 0.82);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-
-.work-category-card__media,
-.work-row__media {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
-  overflow: hidden;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
-}
-
-.work-category-card__preview {
-  position: absolute;
-  inset: 0;
-}
-
-.work-category-card__media--split {
-  --split-slant: clamp(18px, 4vw, 64px);
-}
-
-.work-category-card__media--split .work-category-card__preview {
-  width: calc(50% + var(--split-slant));
-}
-
-.work-category-card__media--split .work-category-card__preview--left {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 2 * var(--split-slant)) 100%, 0 100%);
-}
-
-.work-category-card__media--split .work-category-card__preview--right {
-  left: auto;
-  clip-path: polygon(calc(2 * var(--split-slant)) 0, 100% 0, 100% 100%, 0 100%);
-}
-
-.work-category-card__slash {
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.9);
-  clip-path: polygon(
-    calc(50% + var(--split-slant) - 2px) 0,
-    calc(50% + var(--split-slant) + 2px) 0,
-    calc(50% - var(--split-slant) + 2px) 100%,
-    calc(50% - var(--split-slant) - 2px) 100%
-  );
-  pointer-events: none;
-}
-
-.work-category-card__media--reverse .work-category-card__preview--left {
-  clip-path: polygon(0 0, calc(100% - 2 * var(--split-slant)) 0, 100% 100%, 0 100%);
-}
-
-.work-category-card__media--reverse .work-category-card__preview--right {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(2 * var(--split-slant)) 100%);
-}
-
-.work-category-card__media--reverse .work-category-card__slash {
-  transform: scaleX(-1);
-}
-
-.work-category-card:hover .work-category-card__media,
-.work-row:hover .work-row__media {
-  border-color: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
-}
-
-.work-category-card__media img,
-.work-category-card__media video,
-.work-row__media img,
-.work-row__media video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .info-photo,
 .hero-otter-image,
 .nav-logo img,
-.work-category-card__media img,
-.work-row__media img,
 .project-detail__still img,
 .project-detail__lightbox-content img {
   -webkit-user-drag: none;
   user-select: none;
 }
 
-.work-row__placeholder,
 .project-detail__media-placeholder {
   width: 100%;
   height: 100%;
@@ -1146,41 +934,6 @@ select {
     rgba(255, 255, 255, 0.02);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.work-row__placeholder {
-  font-size: 0.8rem;
-}
-
-.work-category-card__title,
-.work-row__title {
-  font-size: clamp(1rem, 1.8vw, 1.5rem);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  transition: transform 0.28s ease, opacity 0.28s ease;
-}
-
-.work-category-card:hover .work-category-card__title,
-.work-row:hover .work-row__title {
-  transform: translateX(10px);
-  opacity: 0.78;
-}
-
-.work-category-card:nth-child(even):hover .work-category-card__title {
-  transform: translateX(-10px);
-}
-
-.work-row:nth-child(even):hover .work-row__title {
-  transform: translateX(-10px);
-}
-
-.work-list {
-  width: 100%;
-  margin-top: 56px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
 }
 
 .project-detail__header {
@@ -1240,10 +993,6 @@ select {
 .project-detail__video-grid--single {
   grid-template-columns: minmax(0, 1fr);
   width: min(100%, 860px);
-}
-
-.project-detail__video-grid--single-compact {
-  width: min(100%, 980px);
 }
 
 .project-detail__video-frame {
@@ -1575,25 +1324,14 @@ select {
     padding: 0 12px;
   }
 
-  .nav-logo img {
-    width: 96px;
-    margin-left: 0;
-    margin-top: 10px;
+  .nav-logo-anim {
+    --logo-w: 44px;
+    margin-top: 12px;
   }
 
   .nav-left,
   .nav-right {
     flex: 0 0 auto;
-  }
-
-  .nav-center {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 0.5rem;
-    letter-spacing: 0.12em;
-    padding: 0 6px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .nav-right {
@@ -1706,42 +1444,6 @@ select {
     width: 100%;
   }
 
-  .work-category-card,
-  .work-row {
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .work-category-card__label,
-  .work-row__label {
-    position: relative;
-    top: auto;
-    left: auto;
-    right: auto;
-    width: 100%;
-    max-width: none;
-    padding: 14px 16px;
-    border-radius: 0;
-    border-left: 0;
-    border-top: 0;
-    border-right: 0;
-    text-align: left;
-  }
-
-  .work-category-card__media,
-  .work-row__media {
-    position: relative;
-    inset: auto;
-    aspect-ratio: 16 / 10;
-  }
-
-  .work-category-card__title,
-  .work-row__title {
-    font-size: 1.02rem;
-  }
-
   .project-detail__header,
   .page--work h1,
   .page--project h1,
@@ -1809,11 +1511,6 @@ select {
   .stills-header {
     justify-content: flex-start;
   }
-
-  .stills-filter-select {
-    justify-self: start;
-  }
-
 
 }
 
@@ -1912,10 +1609,6 @@ select {
     background: #080808;
   }
 
-  .nav-center {
-    display: none;
-  }
-
   .nav-link,
   .nav-language-toggle {
     min-height: 44px;
@@ -1990,5 +1683,1222 @@ select {
   .stills-tile__meta,
   .stills-carousel__card {
     transition: none;
+  }
+}
+
+/* ---------- Work tab: Selected Works (staggered) + Archive (grid) ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.work-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.work-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.work-card__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.work-card__media img,
+.work-card__media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
+
+a.work-card:hover .work-card__media img,
+a.work-card:hover .work-card__media video {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+
+.work-card__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.work-card__caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+
+.work-card__name {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.work-card__numeral {
+  display: inline-block;
+  min-width: 2.2em;
+  font-family: 'Times New Roman', Times, serif;
+  color: rgba(255, 255, 255, 0.42);
+  letter-spacing: 0.08em;
+}
+
+.work-card__divider {
+  margin: 0 8px;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.work-card__client ~ .work-card__title {
+  font-weight: 700;
+  color: #fff;
+}
+
+.work-card__kind {
+  flex-shrink: 0;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.selected-works {
+  display: flex;
+  gap: 32px;
+  margin-top: 56px;
+}
+
+.selected-works__column {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* Right column starts lower so the cards stagger. Every card keeps the same 16:9 frame. */
+.selected-works__column--right {
+  padding-top: clamp(56px, 8vw, 110px);
+}
+
+.work-archive-link {
+  display: flex;
+  justify-content: center;
+  margin: clamp(64px, 8vw, 110px) 0 24px;
+}
+
+.work-outline-button {
+  display: inline-block;
+  padding: 11px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  color: var(--text-color);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+.work-outline-button:hover {
+  background-color: #fff;
+  color: #080808;
+}
+
+.page-content--archive {
+  max-width: 1400px;
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px 36px;
+  margin-top: 48px;
+}
+
+@media (max-width: 900px) {
+  .archive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .selected-works {
+    flex-direction: column;
+    gap: 56px;
+    margin-top: 32px;
+  }
+
+  /* Collapse the two columns into one list; each card's inline `order` keeps I, II, III, IV. */
+  .selected-works__column {
+    display: contents;
+  }
+
+  .archive-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Playground (free tools) ---------- */
+
+.playground-intro {
+  margin: 12px 0 0;
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.playground-card__summary {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.playground-tool__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 40px;
+}
+
+/* Four tabs + language toggle: keep every nav item on one line and let the right side
+   take the room it needs instead of wrapping. (The phone layout overrides these below 700px.) */
+@media (min-width: 701px) {
+  .nav-right {
+    flex: 1 0 auto;
+    gap: 28px;
+  }
+
+  .nav-link {
+    margin-right: 0;
+  }
+}
+
+.nav-link,
+.nav-language-toggle {
+  white-space: nowrap;
+}
+
+/* Borders around the Work cards (Selected Works, Archive, Playground). Brighter on hover.
+   "Coming Soon" cards keep a dashed border instead of a solid one. */
+.work-card__media {
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  transition: border-color 0.28s ease;
+}
+
+a.work-card:hover .work-card__media {
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.work-card__media .work-card__placeholder {
+  border: 0;
+}
+
+.work-card__media:has(.work-card__placeholder) {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Archive section at the bottom of the Work tab: divider, "Archive (n)" toggle, filter tabs,
+   Grid / List switch, then the grid or the list. */
+.work-archive {
+  margin-top: clamp(80px, 10vw, 140px);
+  scroll-margin-top: 72px;
+}
+
+/* The divider line lives on the header, so clicking the line or anywhere along the row toggles. */
+.work-archive__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 24px 0 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+
+.work-archive__header:hover {
+  border-top-color: rgba(255, 255, 255, 0.45);
+}
+
+.work-archive__controls {
+  cursor: default;
+}
+
+.work-archive__toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.work-archive__title {
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+}
+
+.work-archive__count {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* A small plus that turns into a minus when the Archive is open. */
+.work-archive__toggle-icon {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+  align-self: center;
+}
+
+.work-archive__toggle-icon::before,
+.work-archive__toggle-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 9px;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.25s ease;
+}
+
+.work-archive__toggle-icon::after {
+  transform: rotate(90deg);
+}
+
+.work-archive--open .work-archive__toggle-icon::after {
+  transform: rotate(0deg);
+}
+
+.work-archive__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+
+.work-archive__tabs {
+  display: flex;
+  gap: 20px;
+}
+
+.work-archive__tabs--view {
+  padding-left: 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.work-archive__tab {
+  position: relative;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.work-archive__tab:hover,
+.work-archive__tab.is-active {
+  color: var(--text-color);
+}
+
+.work-archive__tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+}
+
+.work-archive__body {
+  margin-top: 20px;
+}
+
+.work-archive__body .archive-grid {
+  margin-top: 0;
+}
+
+.work-archive__empty {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* List view */
+.archive-list__row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 220px) 24px;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-color);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+a.archive-list__row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.archive-list__row--head {
+  padding-top: 0;
+  padding-bottom: 12px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.archive-list__no {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.archive-list__title {
+  font-size: 1rem;
+}
+
+.archive-list__client {
+  margin-right: 10px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.archive-list__kind {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.archive-list__arrow {
+  justify-self: end;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Image that follows the cursor over the list (mouse / trackpad only). */
+.archive-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 320px;
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.archive-preview.is-visible {
+  opacity: 1;
+}
+
+.archive-preview__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.archive-preview__media.is-active {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .archive-preview {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .work-archive__tabs {
+    gap: 14px;
+  }
+
+  .work-archive__tabs--view {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .archive-list__row {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    padding: 16px 4px;
+  }
+
+  .archive-list__row > :nth-child(4) {
+    display: none;
+  }
+
+  .archive-list__title {
+    font-size: 0.9rem;
+  }
+}
+
+/* A Playground tool running on its own page. */
+.page-content--tool {
+  max-width: 1400px;
+}
+
+.playground-tool__external {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.playground-tool__external a {
+  color: var(--text-color);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.playground-tool__external a:hover {
+  border-bottom-color: rgba(255, 255, 255, 0.8);
+}
+
+.playground-tool__frame {
+  width: 100%;
+  margin-top: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: #000;
+}
+
+.playground-tool__frame iframe {
+  display: block;
+  width: 100%;
+  height: max(640px, calc(100vh - 140px));
+  border: 0;
+}
+
+/* ---------- Project pop-up (opened from a Work card) ----------
+   The Work page stays visible, dimmed, behind it. Sits above the nav (10) and the archive
+   hover preview (20), below the stills viewer (30). */
+.project-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  animation: project-modal-fade 0.22s ease-out;
+}
+
+.project-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.62);
+  cursor: pointer;
+}
+
+.project-modal__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1160px, 100%);
+  max-height: 100%;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  animation: project-modal-rise 0.26s ease-out;
+}
+
+.project-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 22px 24px 16px;
+}
+
+.project-modal__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.project-modal__dash {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.project-modal__meta {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.project-modal__close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px 0 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.project-modal__close:hover {
+  color: #fff;
+}
+
+/* The project's own content scrolls inside the panel. */
+.project-modal__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.project-modal__body > :first-child {
+  margin-top: 0;
+}
+
+.project-modal__body .project-detail__video-grid,
+.project-modal__body .project-detail__video-grid--single {
+  width: 100%;
+}
+
+.project-modal__body .project-detail__description {
+  width: 100%;
+  padding: 0 0 8px;
+}
+
+/* Two-sided panel: the front holds the film and stills; "Details →" turns it over to the back
+   (about, details, credits). Each face scrolls on its own. */
+.project-modal__panel {
+  height: min(900px, 100%);
+  perspective: 1600px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.project-modal__flipper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  transform-style: preserve-3d;
+}
+
+/* "Details →" turns the card over: it dips the other way for a beat as it's picked up, turns
+   (edge-on at halfway, where you see its thickness), swings slightly past and settles. */
+.project-modal__flipper.is-flipped {
+  transform: rotateY(180deg);
+  animation: project-card-to-back 0.9s both;
+}
+
+.project-modal__flipper.is-unflipped {
+  animation: project-card-to-front 0.9s both;
+}
+
+/* The card turns over sideways like a playing card. Depth follows the angle: it sinks back just
+   enough that its nearest edge never comes closer than it sits at rest, so it turns without
+   growing past the screen, and the far edge shrinks away, which is what reads as 3D. */
+@keyframes project-card-to-back {
+  0% { transform: translateZ(0px) rotateY(0deg); animation-timing-function: ease-out; }
+  10% { transform: translateZ(-103px) rotateY(-6deg); animation-timing-function: linear; }
+  28% { transform: translateZ(-340px) rotateY(30deg); animation-timing-function: linear; }
+  40% { transform: translateZ(-560px) rotateY(60deg); animation-timing-function: linear; }
+  50% { transform: translateZ(-640px) rotateY(90deg); animation-timing-function: linear; }
+  60% { transform: translateZ(-560px) rotateY(120deg); animation-timing-function: linear; }
+  72% { transform: translateZ(-340px) rotateY(150deg); animation-timing-function: linear; }
+  85% { transform: translateZ(-103px) rotateY(186deg); animation-timing-function: ease-in-out; }
+  93% { transform: translateZ(0px) rotateY(178deg); animation-timing-function: ease-out; }
+  100% { transform: translateZ(0px) rotateY(180deg); }
+}
+
+@keyframes project-card-to-front {
+  0% { transform: translateZ(0px) rotateY(180deg); animation-timing-function: ease-out; }
+  10% { transform: translateZ(-103px) rotateY(186deg); animation-timing-function: linear; }
+  28% { transform: translateZ(-340px) rotateY(150deg); animation-timing-function: linear; }
+  40% { transform: translateZ(-560px) rotateY(120deg); animation-timing-function: linear; }
+  50% { transform: translateZ(-640px) rotateY(90deg); animation-timing-function: linear; }
+  60% { transform: translateZ(-560px) rotateY(60deg); animation-timing-function: linear; }
+  72% { transform: translateZ(-340px) rotateY(30deg); animation-timing-function: linear; }
+  85% { transform: translateZ(-103px) rotateY(-6deg); animation-timing-function: ease-in-out; }
+  93% { transform: translateZ(0px) rotateY(2deg); animation-timing-function: ease-out; }
+  100% { transform: translateZ(0px) rotateY(0deg); }
+}
+
+/* The card's thickness: strips along its left and right edges, standing between the two faces.
+   They show when the card is edge-on. */
+.project-modal__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(to right, #2c2c2c, #1a1a1a);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transform: rotateY(90deg);
+  pointer-events: none;
+}
+
+.project-modal__edge--left {
+  left: -5px;
+}
+
+.project-modal__edge--right {
+  right: -5px;
+}
+
+/* Light falls off as the card tilts away, so it reads as a solid card turning. */
+.project-modal__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.project-modal__flipper.is-flipped .project-modal__face::after,
+.project-modal__flipper.is-unflipped .project-modal__face::after {
+  animation: project-card-shade 0.9s ease-in-out both;
+}
+
+@keyframes project-card-shade {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.6; }
+}
+
+.project-modal__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Hide the turned-away side once the turn passes halfway (videos in frames can ignore
+     backface-visibility in some browsers). */
+  transition: visibility 0s linear 0.45s;
+}
+
+/* Each face sits on one side of the card's thickness. */
+.project-modal__face--front {
+  transform: translateZ(5px);
+}
+
+.project-modal__face--back {
+  transform: rotateY(180deg) translateZ(5px);
+  visibility: hidden;
+}
+
+.project-modal__flipper.is-flipped .project-modal__face--front {
+  visibility: hidden;
+}
+
+.project-modal__flipper.is-flipped .project-modal__face--back {
+  visibility: visible;
+}
+
+.project-modal__face .project-modal__body {
+  flex: 1;
+  min-height: 0;
+}
+
+.project-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+}
+
+.project-modal__actions .project-modal__close {
+  margin: 0 -8px 0 0;
+}
+
+.project-modal__flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.project-modal__flip-line {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.25s ease;
+}
+
+.project-modal__flip:hover {
+  color: #fff;
+}
+
+.project-modal__flip:hover .project-modal__flip-line {
+  width: 52px;
+}
+
+/* Front: one wide 16:9 film across the panel, stills in a grid below it. */
+.project-modal__body .project-detail__video {
+  width: 100%;
+}
+
+.project-modal__body .project-detail__video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: none;
+}
+
+/* The first film always fits on screen when the pop-up opens: it's as wide as the panel allows,
+   but never taller than the space under the header (panel height minus ~120px of header/padding). */
+.project-modal__body .project-detail__video-frame:first-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, calc((min(900px, 100vh - 80px) - 120px) * 16 / 9));
+}
+
+.project-modal__body .project-detail__stills,
+.project-modal__body .project-detail__stills--gallery {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  overflow: visible;
+  margin-top: 16px;
+  padding-bottom: 0;
+}
+
+.project-modal__body .project-detail__still {
+  aspect-ratio: 16 / 9;
+}
+
+.project-modal__body .project-detail__still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Back: about, details and credits. */
+.project-modal__details {
+  align-items: stretch;
+  gap: 36px;
+  padding-top: 12px;
+}
+
+.project-modal__details section {
+  max-width: 720px;
+}
+
+.project-modal__details h3 {
+  margin: 0 0 14px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.project-modal__about p {
+  margin: 0;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.project-modal__list {
+  margin: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.project-modal__list > div {
+  display: grid;
+  grid-template-columns: minmax(140px, 280px) 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.project-modal__list dt {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.project-modal__list dd {
+  margin: 0;
+}
+
+.project-modal__empty {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 700px) {
+  .project-modal__panel {
+    height: 100%;
+  }
+
+  .project-modal__face {
+    border: 0;
+  }
+
+  .project-modal__body .project-detail__video-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-modal__actions {
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal__flipper,
+  .project-modal__face,
+  .project-modal__face::after {
+    transition: none;
+    animation: none !important;
+  }
+}
+
+/* A Playground tool as a pop-up: one plain panel (no flip) whose frame fills the space under
+   the header, so the whole tool is on screen at once. */
+.project-modal__panel--tool {
+  width: min(1400px, 100%);
+  height: 100%;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  perspective: none;
+}
+
+.project-modal__panel--tool .project-modal__header {
+  align-items: center;
+}
+
+.project-modal__tool {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0 24px 24px;
+}
+
+.project-modal__tool .playground-tool__frame {
+  flex: 1;
+  display: flex;
+  margin: 0;
+}
+
+.project-modal__tool .playground-tool__frame iframe {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.project-modal__tool .playground-tool__stage {
+  margin: 0;
+}
+
+.playground-tool__external-link {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  white-space: nowrap;
+}
+
+.playground-tool__external-link:hover {
+  color: #fff;
+  border-bottom-color: rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 700px) {
+  .project-modal__tool {
+    padding: 0;
+  }
+
+  .project-modal__panel--tool {
+    border: 0;
+  }
+}
+
+@keyframes project-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes project-modal-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .project-modal {
+    padding: 0;
+  }
+
+  .project-modal__panel {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .project-modal__header {
+    padding: 18px 16px 12px;
+  }
+
+  .project-modal__body {
+    padding: 0 16px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal,
+  .project-modal__panel {
+    animation: none;
+  }
+}
+
+/* ---------- Playground stage: each tool floats, with its name handwritten on the left ---------- */
+.playground-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 72px;
+  min-height: 56vh;
+  margin-top: 24px;
+  padding: 72px 24px;
+}
+
+.playground-emblem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  outline: none;
+  transition: color 0.2s ease;
+}
+
+.playground-emblem:hover,
+.playground-emblem:focus-visible {
+  color: #fff;
+}
+
+/* Name + arrow, to the left of the preview. The arrow curves down toward it. */
+.playground-emblem__note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Lifts the note so the arrow's tip lines up with the middle of the preview. */
+  margin-top: -56px;
+  pointer-events: none;
+}
+
+.playground-emblem__label {
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.playground-emblem__status {
+  margin-top: 2px;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.playground-emblem__arrow {
+  /* As wide as the name above it, so the tip always reaches the preview. */
+  align-self: stretch;
+  width: auto;
+  min-width: 110px;
+  height: 60px;
+  margin: 2px 0 0 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+
+.playground-emblem__float {
+  position: relative;
+  display: block;
+  animation: playground-float 4.2s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+/* The tool's preview GIF (transparent background, so only the photos show).
+   The shadow follows the photos' edges. */
+.playground-emblem__media {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55));
+  width: 300px;
+  height: auto;
+  aspect-ratio: 420 / 300;
+}
+
+.playground-emblem__media--empty {
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+}
+
+.playground-emblem--soon .playground-emblem__media {
+  opacity: 0.55;
+}
+
+@keyframes playground-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-12px) rotate(1deg); }
+}
+
+@media (max-width: 700px) {
+  .playground-stage {
+    min-height: 48vh;
+    padding: 40px 0;
+  }
+
+  .playground-emblem {
+    gap: 6px;
+  }
+
+  .playground-emblem__arrow {
+    min-width: 80px;
+    height: 44px;
+  }
+
+  .playground-emblem__note {
+    margin-top: -72px;
+  }
+
+  .playground-emblem__media {
+    width: min(220px, 56vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playground-emblem__float {
+    animation: none;
+  }
+}
+
+/* Write-on text (components/WriteOn): each letter fades and rises in, one after another.
+   Only opacity and transform animate, so it stays smooth in every browser. */
+.write-on__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.write-on__char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  animation: write-on-char 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes write-on-char {
+  to { opacity: 1; transform: none; }
+}
+
+/* Then the arrow draws itself toward the tool's preview. */
+.playground-emblem__arrow path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: playground-draw 0.6s ease-out 3s forwards;
+}
+
+.playground-emblem__arrow path + path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation-duration: 0.25s;
+  animation-delay: 3.55s;
+}
+
+@keyframes playground-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .write-on__char,
+  .playground-emblem__arrow path {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Stills filter tabs (same look as the Work archive tabs). */
+.stills-filter-tabs {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 20px;
+}
+
+@media (max-width: 700px) {
+  .stills-filter-tabs {
+    justify-content: flex-start;
+    gap: 6px 14px;
   }
 }

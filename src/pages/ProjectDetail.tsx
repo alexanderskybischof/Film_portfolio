@@ -1,16 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import useGalleryNavigation from '../hooks/useGalleryNavigation';
 import useGalleryScrollLock from '../hooks/useGalleryScrollLock';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import SiteFooter from '../components/SiteFooter';
 import YoutubePlayer from '../components/YoutubePlayer';
-import { getProjectByCategoryAndSlug, getText, getVimeoEmbedUrl, getYoutubeEmbedUrl } from '../data/work';
+import {
+  archiveWorks,
+  getProjectBackLink,
+  getWorkBySlug,
+  getText,
+  getVimeoEmbedUrl,
+  getYoutubeEmbedUrl,
+  selectedWorks,
+} from '../data/work';
 import { useLanguage } from '../i18n';
 
 type ProjectDetailProps = {
-  fixedCategorySlug?: string;
-  fixedProjectSlug?: string;
+  /** 'page' (default): a full page. 'modal': a pop-up over the page it was opened from. */
+  variant?: 'page' | 'modal';
+  onClose?: () => void;
 };
 
 const getCircularOffset = (index: number, activeIndex: number, total: number) => {
@@ -28,12 +37,17 @@ const getCircularOffset = (index: number, activeIndex: number, total: number) =>
   return rawOffset;
 };
 
-const ProjectDetail: React.FC<ProjectDetailProps> = ({ fixedCategorySlug, fixedProjectSlug }) => {
-  const params = useParams<{ categorySlug: string; projectSlug: string }>();
-  const categorySlug = fixedCategorySlug ?? params.categorySlug;
-  const projectSlug = fixedProjectSlug ?? params.projectSlug;
-  const projectMatch = getProjectByCategoryAndSlug(categorySlug, projectSlug);
+const ProjectDetail: React.FC<ProjectDetailProps> = ({ variant = 'page', onClose }) => {
+  const isModal = variant === 'modal';
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // The work at /work/<slug>, e.g. /work/aigamo-kazoku.
+  const { workSlug } = useParams<{ workSlug: string }>();
+  const projectMatch = getWorkBySlug(workSlug);
   const [activeFrameIndex, setActiveFrameIndex] = useState<number | null>(null);
+  // Pop-up only: false shows the front (video + stills), true flips to the back (details + credits).
+  const [flipped, setFlipped] = useState(false);
+  // Set after the first flip, so turning back to the front animates too (but opening doesn't).
+  const [hasFlipped, setHasFlipped] = useState(false);
   const { language } = useLanguage();
   const galleryFrames = projectMatch?.project.stillFrames.filter(
     (frame): frame is typeof frame & { src: string } => Boolean(frame.src),
@@ -44,7 +58,23 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ fixedCategorySlug, fixedP
       (index + direction + galleryFrames.length) % galleryFrames.length);
   });
 
-  useGalleryScrollLock(activeFrameIndex !== null);
+  // One scroll lock for both the pop-up and the stills viewer (two nested locks would fight).
+  useGalleryScrollLock(isModal || activeFrameIndex !== null);
+
+  // Pop-up: Esc closes it (unless the stills viewer is open; Esc closes that first), and focus
+  // starts on the close button.
+  useEffect(() => {
+    if (!isModal || activeFrameIndex !== null) return undefined;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModal, activeFrameIndex, onClose]);
+
+  useEffect(() => {
+    if (isModal) closeButtonRef.current?.focus({ preventScroll: true });
+  }, [isModal]);
 
   useEffect(() => {
     if (activeFrameIndex === null) {
@@ -130,17 +160,18 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ fixedCategorySlug, fixedP
         ]
       : [];
   const hasSingleVideo = videoItems.length === 1;
-  const isPersonalProject = category.slug === 'personal';
   const isAigamoProject = project.slug === 'aigamo-documentary';
-  const displayTitle = isPersonalProject ? getText(category.title, language) : getText(project.title, language);
-  const useCompactSingleVideo = isPersonalProject && hasSingleVideo;
+  const displayTitle = getText(project.title, language);
   const shouldCenterLastVideo = videoItems.length > 1 && videoItems.length % 2 === 1;
   const activeFrame = activeFrameIndex !== null ? galleryFrames[activeFrameIndex] : null;
   const activeGalleryIndex = activeFrameIndex ?? 0;
-  const backLinkTo = isPersonalProject ? '/work' : `/work/${category.slug}`;
+  const backLinkTo = getProjectBackLink(category.slug, project.slug);
   const descriptionClassName = `project-detail__description work-fade visible${videoItems.length ? '' : ' project-detail__description--plain'}`;
   const projectTitle = getText(project.title, language);
-  const backToWork = language === 'ja' ? '作品一覧へ戻る' : 'Back to Work';
+  const backToWork =
+    backLinkTo === '/work#archive'
+      ? language === 'ja' ? 'アーカイブへ戻る' : 'Back to Archive'
+      : language === 'ja' ? '作品一覧へ戻る' : 'Back to Work';
   const mediaComingSoon = language === 'ja' ? '準備中' : 'Media coming soon';
   const photoSlot = language === 'ja' ? '写真枠' : 'Photo slot';
   const photoPlaceholder = language === 'ja' ? '写真プレースホルダー' : 'Photo placeholder';
@@ -199,11 +230,11 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ fixedCategorySlug, fixedP
   const videoSection = videoItems.length ? (
     <section className="project-detail__video work-fade visible">
       <div
-        className={`project-detail__video-grid${hasSingleVideo ? ' project-detail__video-grid--single' : ''}${useCompactSingleVideo ? ' project-detail__video-grid--single-compact' : ''}`}
+        className={`project-detail__video-grid${hasSingleVideo ? ' project-detail__video-grid--single' : ''}`}
       >
         {videoItems.map((video, index) => (
           <div
-            className={`project-detail__video-frame${(shouldCenterLastVideo && index === videoItems.length - 1) || useCompactSingleVideo ? ' project-detail__video-frame--centered' : ''}`}
+            className={`project-detail__video-frame${shouldCenterLastVideo && index === videoItems.length - 1 ? ' project-detail__video-frame--centered' : ''}`}
             key={`${getText(video.title, 'en')}-${index}`}
           >
             {video.videoType === 'youtube' ? (
@@ -241,31 +272,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ fixedCategorySlug, fixedP
     </section>
   );
 
-  return (
-    <main className="page page--project">
-      <div className="page-content page-content--project">
-        <div className="project-detail__header work-fade visible">
-          <Link to={backLinkTo} className="project-detail__back-link">
-            {backToWork}
-          </Link>
-          <h1>{displayTitle}</h1>
-        </div>
-
-        {isAigamoProject ? (
-          <>
-            {descriptionSection}
-            {stillsSection}
-            {videoSection}
-          </>
-        ) : (
-          <>
-            {descriptionSection}
-            {videoSection}
-            {stillsSection}
-          </>
-        )}
-
-        {activeFrame ? createPortal(
+  const lightbox = activeFrame ? createPortal(
           <div
             className="project-detail__lightbox project-detail__lightbox--carousel"
             role="dialog"
@@ -341,7 +348,149 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ fixedCategorySlug, fixedP
             ) : null}
           </div>,
           document.body,
-        ) : null}
+        ) : null;
+
+  // Video first, then the stills underneath.
+  const mediaSections = (
+    <>
+      {videoSection}
+      {stillsSection}
+    </>
+  );
+
+  if (isModal) {
+    const card = [...selectedWorks, ...archiveWorks].find(
+      (item) => item.categorySlug === category.slug && item.projectSlug === project.slug,
+    );
+    const ja = language === 'ja';
+    const client = getText(card?.client, language);
+    const closeLabel = ja ? '閉じる' : 'Close';
+    const modalTitle = card ? getText(card.title, language) : displayTitle;
+    const kind = card ? getText(card.kind, language) : '';
+    const credits = project.credits ?? [];
+    // Archive projects don't list credits.
+    const showCredits = !archiveWorks.some(
+      (item) => item.categorySlug === category.slug && item.projectSlug === project.slug,
+    );
+    const details = [
+      { label: ja ? '種類' : 'Type', value: kind },
+      { label: ja ? 'クライアント' : 'Client', value: client },
+      { label: ja ? 'プロジェクト' : 'Project', value: displayTitle },
+    ].filter((row) => row.value);
+
+    const titleBlock = (id?: string) => (
+      <div>
+        <h2 id={id} className="project-modal__title">
+          {client && (
+            <>
+              {client}
+              <span className="project-modal__dash"> — </span>
+            </>
+          )}
+          {modalTitle}
+        </h2>
+        {kind && <p className="project-modal__meta">{kind}</p>}
+      </div>
+    );
+
+    return (
+      <div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+        <button type="button" className="project-modal__backdrop" onClick={onClose} aria-label={closeLabel} tabIndex={-1} />
+        <div className="project-modal__panel">
+          <div className={`project-modal__flipper${flipped ? ' is-flipped' : hasFlipped ? ' is-unflipped' : ''}`}>
+            <span className="project-modal__edge project-modal__edge--left" aria-hidden="true" />
+            <span className="project-modal__edge project-modal__edge--right" aria-hidden="true" />
+            {/* Front: the film, then its stills. */}
+            <div className="project-modal__face project-modal__face--front" inert={flipped}>
+              <header className="project-modal__header">
+                {titleBlock('project-modal-title')}
+                <div className="project-modal__actions">
+                  <button type="button" className="project-modal__flip" onClick={() => { setFlipped(true); setHasFlipped(true); }}>
+                    <span className="project-modal__flip-line" aria-hidden="true" />
+                    {ja ? '詳細' : 'Details'} <span aria-hidden="true">→</span>
+                  </button>
+                  <button ref={closeButtonRef} type="button" className="project-modal__close" onClick={onClose} aria-label={closeLabel}>
+                    ×
+                  </button>
+                </div>
+              </header>
+              <div className="project-modal__body">{mediaSections}</div>
+            </div>
+
+            {/* Back: what the project is, details and credits. */}
+            <div className="project-modal__face project-modal__face--back" inert={!flipped}>
+              <header className="project-modal__header">
+                {titleBlock()}
+                <div className="project-modal__actions">
+                  <button type="button" className="project-modal__flip" onClick={() => setFlipped(false)}>
+                    <span aria-hidden="true">←</span> {ja ? '戻る' : 'Back'}
+                    <span className="project-modal__flip-line" aria-hidden="true" />
+                  </button>
+                  <button type="button" className="project-modal__close" onClick={onClose} aria-label={closeLabel}>
+                    ×
+                  </button>
+                </div>
+              </header>
+              <div className="project-modal__body project-modal__details">
+                {description && (
+                  <section className="project-modal__about">
+                    <h3>{ja ? '概要' : 'About'}</h3>
+                    <p>{description}</p>
+                  </section>
+                )}
+                {details.length > 0 && (
+                  <section>
+                    <h3>{ja ? '詳細' : 'Details'}</h3>
+                    <dl className="project-modal__list">
+                      {details.map((row) => (
+                        <div key={row.label}>
+                          <dt>{row.label}</dt>
+                          <dd>{row.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
+                {showCredits && (
+                  <section>
+                    <h3>{ja ? 'クレジット' : 'Credits'}</h3>
+                    {credits.length ? (
+                      <dl className="project-modal__list">
+                        {credits.map((credit) => (
+                          <div key={`${getText(credit.role, 'en')}-${credit.name}`}>
+                            <dt>{getText(credit.role, language)}</dt>
+                            <dd>{credit.name}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p className="project-modal__empty">{ja ? 'クレジットは近日掲載' : 'Credits coming soon'}</p>
+                    )}
+                  </section>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+        {lightbox}
+      </div>
+    );
+  }
+
+  return (
+    <main className="page page--project">
+      <div className="page-content page-content--project">
+        <div className="project-detail__header work-fade visible">
+          <Link to={backLinkTo} className="project-detail__back-link">
+            {backToWork}
+          </Link>
+          <h1>{displayTitle}</h1>
+        </div>
+
+        {mediaSections}
+        {descriptionSection}
+
+        {lightbox}
 
         <SiteFooter />
       </div>

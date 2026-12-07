@@ -1,6 +1,6 @@
 import type { Language, LocalizedText } from '../i18n';
 
-export type WorkCategoryKey = 'reel' | 'commercial-work' | 'events' | 'short-films' | 'personal';
+export type WorkCategoryKey = 'reel' | 'commercial-work' | 'events' | 'short-films';
 
 export type WorkProject = {
   slug: string;
@@ -20,6 +20,8 @@ export type WorkProject = {
     type: 'image' | 'video';
     objectPosition?: string;
   };
+  /** Shown on the back of the project pop-up (Details). e.g. { role: localized('Director', '監督'), name: 'Alex Bischof' } */
+  credits?: Array<{ role: LocalizedText; name: string }>;
   stillFrames: Array<{
     src?: string;
     alt: LocalizedText;
@@ -64,6 +66,10 @@ export const workCategories: WorkCategory[] = [
         ),
         videoType: 'local',
         videoUrl: '',
+        credits: [
+          { role: localized('Director / DP', '監督 / 撮影'), name: 'Alex Bischof' },
+          { role: localized('Director / DP', '監督 / 撮影'), name: 'Tomoki Narukawa' },
+        ],
         thumbnail: {
           src: `${assetPrefix}/Screenshot 2026-09-25 at 6.43.39 PM.png`,
           alt: localized('World Duck Family preview', 'ワールド・ダック・ファミリーのプレビュー'),
@@ -96,19 +102,13 @@ export const workCategories: WorkCategory[] = [
           'A short film my friends and I made a few months ago about Takao Furuno, the creator of the Aigamo Method. The Aigamo method is a sustainable agriculture technique where ducks grow in rice paddies, which help fertilize the rice fields while controlling weeds and pests.',
           '合鴨農法の発案者、古野隆雄氏についてのこの作品。合鴨水稲同時作とは、水田に合鴨のヒナを放し飼いにし、農薬や化学肥料を使わずに安全な米と合鴨を同時に育てる自然循環型の有機農業です。',
         ),
-        videoType: 'vimeo',
-        videoUrl: 'https://vimeo.com/1213108065?share=copy&fl=sv&fe=ci',
-        videos: [
-          {
-            title: localized('Aigamo Kazoku Trailer', '合鴨家族 予告編'),
-            videoType: 'vimeo',
-            videoUrl: 'https://vimeo.com/1213108065?share=copy&fl=sv&fe=ci',
-          },
-          {
-            title: localized('Aigamo Kazoku — Additional Video', '合鴨家族 — 関連動画'),
-            videoType: 'youtube',
-            videoUrl: 'https://youtu.be/lijVS9eWV9c',
-          },
+        videoType: 'youtube',
+        videoUrl: 'https://youtu.be/lijVS9eWV9c',
+        credits: [
+          { role: localized('Director / DP', '監督 / 撮影'), name: 'Tomoki Narukawa' },
+          { role: localized('Co-Director / Producer / Editor', '共同監督 / プロデューサー / 編集'), name: 'Alex Bischof' },
+          { role: localized('DP / Drone Operator', '撮影 / ドローン'), name: 'Justin Warabino' },
+          { role: localized('Gaffer / BTS', '照明 / メイキング'), name: 'Jackson Miller' },
         ],
         thumbnail: {
           src: `${assetPrefix}/Still 2026-09-16 201508_2.6.1.jpg`,
@@ -120,10 +120,6 @@ export const workCategories: WorkCategory[] = [
           {
             src: `${assetPrefix}/aigamod1.png`,
             alt: localized('Aigamo Kazoku still frame 1', '合鴨家族のスチル 1'),
-          },
-          {
-            src: `${assetPrefix}/aigamodoc2.png`,
-            alt: localized('Aigamo Kazoku still frame 2', '合鴨家族のスチル 2'),
           },
           {
             src: `${assetPrefix}/Still+2026-07-18+234828_2.1.1.webp`,
@@ -227,7 +223,11 @@ export const workCategories: WorkCategory[] = [
         description: undefined,
         videoType: 'youtube',
         videoUrl: 'https://www.youtube.com/watch?v=-YG1HqFnbuU',
-        secondaryVideoUrl: 'https://www.youtube.com/watch?v=yqnsDNS4VFY',
+        credits: [
+          { role: localized('Director / DP', '監督 / 撮影'), name: 'Alex Bischof' },
+          { role: localized('Director / DP', '監督 / 撮影'), name: 'Tomoki Narukawa' },
+          { role: localized('Talent', '出演'), name: 'Parker Hursty' },
+        ],
         thumbnail: {
           src: `${assetPrefix}/hokaspec.png`,
           alt: localized('Hoka Spec Ad preview', 'HOKA スペック広告のプレビュー'),
@@ -353,27 +353,6 @@ export const workCategories: WorkCategory[] = [
       },
     ],
   },
-  {
-    slug: 'personal',
-    title: localized('Personal', '個人作品'),
-    cardImage: `${assetPrefix}/crossingjapan.png`,
-    cardImageAlt: localized('Personal work preview', '個人作品のプレビュー'),
-    projects: [
-      {
-        slug: 'crossing-japan',
-        title: localized('Crossing Japan', 'Crossing Japan'),
-        description: undefined,
-        videoType: 'youtube',
-        videoUrl: 'https://www.youtube.com/watch?v=K52ULfZdbqI&t=86s',
-        thumbnail: {
-          src: `${assetPrefix}/crossingjapan.png`,
-          alt: localized('Crossing Japan preview', 'Crossing Japan のプレビュー'),
-          type: 'image',
-        },
-        stillFrames: [],
-      },
-    ],
-  },
 ];
 
 export const getCategoryBySlug = (slug?: string) =>
@@ -426,3 +405,124 @@ export const getVimeoEmbedUrl = (videoUrl: string) => {
     return '';
   }
 };
+
+/* ---------- Work tab layout: Selected Works + Archive ----------
+   Each card points at an existing project (categorySlug + projectSlug), so clicking it opens
+   the same project page as before. To swap a still for a GIF (or MP4), set `media`:
+     media: { src: `${assetPrefix}/hoka.gif`, type: 'image' }   // GIFs are images
+     media: { src: `${assetPrefix}/hoka.mp4`, type: 'video' }   // MP4 loops are much lighter than GIFs
+   Without `media`, the card uses the project's current thumbnail. */
+
+/** Archive filter groups. */
+export type WorkCollection = 'commercial' | 'doc' | 'short' | 'event';
+
+export const workCollections: Array<{ key: WorkCollection; label: LocalizedText }> = [
+  { key: 'commercial', label: localized('Commercial', 'コマーシャル') },
+  { key: 'doc', label: localized('Doc', 'ドキュメンタリー') },
+  { key: 'short', label: localized('Short', '短編') },
+  { key: 'event', label: localized('Event', 'イベント') },
+];
+
+export type WorkCard = {
+  key: string;
+  title: LocalizedText;
+  client?: LocalizedText;
+  kind: LocalizedText;
+  categorySlug?: WorkCategoryKey;
+  projectSlug?: string;
+  media?: WorkProject['thumbnail'];
+  comingSoon?: boolean;
+  /** Which Archive filter this card falls under. */
+  collection?: WorkCollection;
+};
+
+export const selectedWorks: WorkCard[] = [
+  {
+    key: 'aigamo-kazoku',
+    title: localized('Aigamo Kazoku', '合鴨家族'),
+    kind: localized('Documentary', 'ドキュメンタリー'),
+    categorySlug: 'short-films',
+    projectSlug: 'aigamo-documentary',
+  },
+  {
+    key: 'hoka',
+    title: localized('HOKA', 'HOKA'),
+    kind: localized('Commercial', 'コマーシャル'),
+    categorySlug: 'commercial-work',
+    projectSlug: 'hoka-spec-ad',
+  },
+  {
+    key: 'world-duck-family',
+    title: localized('World Duck Family', 'ワールド・ダック・ファミリー'),
+    kind: localized('Documentary', 'ドキュメンタリー'),
+    categorySlug: 'short-films',
+    projectSlug: 'world-duck-family',
+  },
+  {
+    key: 'rage-room',
+    title: localized('Rage Room', 'Rage Room'),
+    kind: localized('Documentary', 'ドキュメンタリー'),
+    comingSoon: true,
+  },
+];
+
+export const archiveWorks: WorkCard[] = [
+  {
+    key: 'kuro-bar-dining',
+    title: localized('Kuro Bar & Dining', 'Kuro Bar & Dining'),
+    kind: localized('Social', 'ソーシャル'),
+    categorySlug: 'commercial-work',
+    projectSlug: 'kuro-kahii-sydney',
+    collection: 'commercial',
+  },
+  {
+    key: 'hungry-drudge',
+    title: localized('Hungry Drudge', 'Hungry Drudge'),
+    kind: localized('Short Film', '短編映画'),
+    categorySlug: 'short-films',
+    projectSlug: 'hungry-drudge',
+    collection: 'short',
+  },
+  {
+    key: 'nomidokoro-indigo',
+    title: localized('Nomidokoro Indigo', 'Nomidokoro Indigo'),
+    kind: localized('Event Promo', 'イベントプロモ'),
+    categorySlug: 'events',
+    projectSlug: 'nomidokoro-indigo-promo',
+    collection: 'event',
+  },
+  {
+    key: 'omni',
+    title: localized('Omni', 'Omni'),
+    kind: localized('Event Promo', 'イベントプロモ'),
+    categorySlug: 'events',
+    projectSlug: 'omni-promo',
+    collection: 'event',
+  },
+];
+
+/* Each work's address is /work/<card key>, e.g. /work/aigamo-kazoku. */
+export const getWorkCardHref = (card: WorkCard) =>
+  card.categorySlug && card.projectSlug ? `/work/${card.key}` : undefined;
+
+/** The work card (and its project) at /work/<slug>. */
+export const getWorkBySlug = (slug?: string) => {
+  const card = [...selectedWorks, ...archiveWorks].find((item) => item.key === slug && item.projectSlug);
+  const match = card ? getProjectByCategoryAndSlug(card.categorySlug, card.projectSlug) : null;
+  return card && match ? { card, ...match } : null;
+};
+
+/** The new address for an old /work/<category>/<project> link. */
+export const getWorkSlugForProject = (categorySlug?: string, projectSlug?: string) =>
+  [...selectedWorks, ...archiveWorks].find(
+    (item) => item.categorySlug === categorySlug && item.projectSlug === projectSlug,
+  )?.key;
+
+export const getWorkCardMedia = (card: WorkCard) =>
+  card.media ?? getProjectByCategoryAndSlug(card.categorySlug, card.projectSlug)?.project.thumbnail;
+
+/** Where a project page's back link should go: the Archive for archived projects, otherwise the Work tab. */
+export const getProjectBackLink = (categorySlug: string, projectSlug: string) =>
+  archiveWorks.some((card) => card.categorySlug === categorySlug && card.projectSlug === projectSlug)
+    ? '/work#archive'
+    : '/work';
