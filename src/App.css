@@ -2613,11 +2613,18 @@ a.archive-list__row:hover {
   }
 }
 
-/* A Playground tool as a pop-up: one plain panel (no flip) whose frame fills the space under
-   the header, so the whole tool is on screen at once. */
+/* A Playground tool as a pop-up: the panel hugs a scaled-down copy of a full browser window
+   (see useScreenFit in PlaygroundTool.tsx), so the whole tool shows at the screen's shape. */
+.project-modal--tool {
+  --tool-pad: 16px;
+  padding: 16px;
+}
+
 .project-modal__panel--tool {
-  width: min(1400px, 100%);
-  height: 100%;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   background: #111;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
@@ -2626,25 +2633,31 @@ a.archive-list__row:hover {
 
 .project-modal__panel--tool .project-modal__header {
   align-items: center;
+  padding: 12px var(--tool-pad) 12px;
 }
 
 .project-modal__tool {
   display: flex;
-  flex: 1;
-  min-height: 0;
-  padding: 0 24px 24px;
+  justify-content: center;
+  padding: 0 var(--tool-pad) var(--tool-pad);
 }
 
-.project-modal__tool .playground-tool__frame {
-  flex: 1;
-  display: flex;
-  margin: 0;
+.playground-tool__screen {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: #000;
+  box-sizing: content-box;
 }
 
-.project-modal__tool .playground-tool__frame iframe {
-  flex: 1;
-  height: auto;
-  min-height: 0;
+.playground-tool__screen iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
 }
 
 .project-modal__tool .playground-tool__stage {
@@ -2666,12 +2679,9 @@ a.archive-list__row:hover {
 }
 
 @media (max-width: 700px) {
-  .project-modal__tool {
-    padding: 0;
-  }
-
-  .project-modal__panel--tool {
-    border: 0;
+  .project-modal--tool {
+    --tool-pad: 8px;
+    padding: 8px;
   }
 }
 
