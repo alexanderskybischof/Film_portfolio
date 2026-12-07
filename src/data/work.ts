@@ -62,6 +62,9 @@ export const workCategories: WorkCategory[] = [
         title: localized('Rage Room', 'Rage Room'),
         videoType: 'local',
         videoUrl: '',
+        credits: [
+          { role: localized('Location', 'ロケーション'), name: 'Just Smash It' },
+        ],
         thumbnail: {
           src: `${assetPrefix}/rage-room-1.jpg`,
           alt: localized('Rage Room preview', 'Rage Room のプレビュー'),
