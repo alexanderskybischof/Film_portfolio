@@ -40,6 +40,8 @@ select {
 
 .dot-cursor {
   position: fixed;
+  top: 0;
+  left: 0;
   z-index: 10000;
   width: 12px;
   height: 12px;
@@ -433,62 +435,9 @@ select {
   justify-content: center;
 }
 
-.bio-container {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  max-width: 1300px;
-  width: 100%;
-  gap: 60px;
-  margin-left: 140px;
-}
-
-.info-content {
-  flex: 0 0 55%;
-  padding: 2.5%;
-  border: 1px solid #555;
-  border-radius: 5%;
-  opacity: 0;
-  transform: translateY(30px);
-  transition: transform 0.8s ease-out, opacity 0.8s ease-out;
-}
-
-.info-content.visible,
-.info-image.visible,
 .work-fade.visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-.info-image {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  opacity: 0;
-  transform: translateY(30px);
-  transition: transform 0.8s ease-out, opacity 0.8s ease-out;
-}
-
-.info-image img {
-  width: 90%;
-  max-width: 320px;
-  object-fit: cover;
-  opacity: 0.9;
-}
-
-.info-content h2 {
-  font-size: 2rem;
-  font-weight: 800;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.info-content p {
-  font-size: 0.8rem;
-  color: var(--text-color);
-  margin-bottom: 15px;
-  letter-spacing: 0.03em;
-  line-height: 1.7;
 }
 
 .page {
@@ -891,18 +840,6 @@ select {
   opacity: 0.72;
 }
 
-@keyframes contactFade {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .work-fade {
   opacity: 0;
   transform: translateY(20px);
@@ -912,8 +849,7 @@ select {
 .info-photo,
 .hero-otter-image,
 .nav-logo img,
-.project-detail__still img,
-.project-detail__lightbox-content img {
+.project-detail__still img {
   -webkit-user-drag: none;
   user-select: none;
 }
@@ -1258,22 +1194,6 @@ select {
   text-align: center;
 }
 
-.footer-inner {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.footer-left {
-  color: var(--text-color);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
 .footer .social-link {
   margin: 0 10px;
   display: inline-block;
@@ -1304,10 +1224,6 @@ select {
 }
 
 @media (max-width: 900px) {
-  .bio-container {
-    margin-left: 0;
-  }
-
   .info-layout {
     gap: 28px;
     grid-template-columns: minmax(280px, 1fr) minmax(280px, 0.92fr);
@@ -1428,22 +1344,6 @@ select {
     margin-top: 0;
   }
 
-  .bio-container {
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .info-content {
-    width: 100%;
-    border-radius: 12px;
-    padding: 20px 18px;
-  }
-
-  .info-image img {
-    max-width: 260px;
-    width: 100%;
-  }
-
   .project-detail__header,
   .page--work h1,
   .page--project h1,
@@ -1497,11 +1397,6 @@ select {
 
   .project-detail__still img {
     aspect-ratio: 4 / 3;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .page--stills {
@@ -1804,29 +1699,6 @@ a.work-card:hover .work-card__media video {
   padding-top: clamp(56px, 8vw, 110px);
 }
 
-.work-archive-link {
-  display: flex;
-  justify-content: center;
-  margin: clamp(64px, 8vw, 110px) 0 24px;
-}
-
-.work-outline-button {
-  display: inline-block;
-  padding: 11px 30px;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  color: var(--text-color);
-  text-decoration: none;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: background-color 0.28s ease, color 0.28s ease;
-}
-
-.work-outline-button:hover {
-  background-color: #fff;
-  color: #080808;
-}
-
 .page-content--archive {
   max-width: 1400px;
 }
@@ -1869,18 +1741,76 @@ a.work-card:hover .work-card__media video {
   }
 }
 
+/* Selected Works float like the Stills board (same stillsFloat animation), with gentler tilts
+   because the cards are bigger. Hovering one straightens and lifts it, a little less than on
+   Stills, and dims the other three. Off on touch, small screens
+   and reduced motion, same as Stills. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .selected-works__item {
+    position: relative;
+    animation: stillsFloat 8.8s linear infinite alternate;
+    animation-delay: var(--float-delay);
+  }
+
+  .selected-works__item--1 {
+    --float-rotate: -1.6deg;
+    --float-delay: -0.2s;
+    --float-x: 8px;
+    --float-y: 15px;
+  }
+
+  .selected-works__item--2 {
+    --float-rotate: 1.2deg;
+    --float-delay: -3.6s;
+    --float-x: -12px;
+    --float-y: 10px;
+  }
+
+  .selected-works__item--3 {
+    --float-rotate: 1.4deg;
+    --float-delay: -5.9s;
+    --float-x: 7px;
+    --float-y: -13px;
+  }
+
+  .selected-works__item--4 {
+    --float-rotate: -1.1deg;
+    --float-delay: -2.1s;
+    --float-x: -8px;
+    --float-y: -10px;
+  }
+
+  .selected-works__item.visible {
+    transform: rotate(var(--float-rotate));
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .selected-works__item .work-card__media {
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .selected-works__item.visible:hover,
+  .selected-works__item.visible:focus-visible {
+    z-index: 2;
+    transform: translateY(-5px) rotate(0deg) scale(1.012);
+  }
+
+  .selected-works__item:hover .work-card__media,
+  .selected-works__item:focus-visible .work-card__media {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .selected-works:has(.selected-works__item:hover) .selected-works__item.visible:not(:hover) {
+    opacity: 0.4;
+  }
+}
+
 /* ---------- Playground (free tools) ---------- */
 
 .playground-intro {
   margin: 12px 0 0;
   font-size: 0.86rem;
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.playground-card__summary {
-  margin: 8px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.5;
   color: rgba(255, 255, 255, 0.62);
 }
 

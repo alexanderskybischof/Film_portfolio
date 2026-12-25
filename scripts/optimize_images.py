@@ -26,7 +26,10 @@ MANIFEST = SRC / "data" / "imageVariants.json"
 WIDTHS = [640, 1280, 2048]
 QUALITY = 80
 MIN_BYTES = 150_000          # small files (icons, logos) are fine as they are
-SKIP = {"/noise.png"}        # the film-grain texture tiles across the page: keep it exact
+SKIP = {
+    "/noise.png",                       # the film-grain texture tiles across the page: keep it exact
+    "/playground/photo-culler.webp",    # animated: a resized copy would lose the motion
+}
 
 REF = re.compile(r"(?:\$\{assetPrefix\}|['\"`])(/[^'\"`]+?\.(?:jpe?g|png|webp))", re.IGNORECASE)
 

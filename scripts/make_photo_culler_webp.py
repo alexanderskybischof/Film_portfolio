@@ -1,11 +1,11 @@
-"""Make the Playground "Photo Culler" GIF: a stack of your photos being sifted through.
+"""Make the Playground "Photo Culler" animation: a stack of your photos being sifted through.
 
 Each photo sits on top of the stack, gets a small ✓ (keep) or ✕ (skip) badge, then flicks
 off to the right (keep) or left (skip) while the next photo rises to the top. It loops.
 
 Run from the repo root (needs Pillow):
-    python3 scripts/make_photo_culler_gif.py
-Writes public/playground/photo-culler.gif with a transparent background, so only the photos
+    python3 scripts/make_photo_culler_webp.py
+Writes public/playground/photo-culler.webp with a transparent background, so only the photos
 show on the page (the site adds the soft shadow with CSS). Edit PHOTOS to use other images.
 """
 
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
-OUT = PUBLIC / "playground" / "photo-culler.gif"
+OUT = PUBLIC / "playground" / "photo-culler.webp"
 
 # (file in public/, keep?) in the order they're sifted. The last one is the keeper it lands on.
 PHOTOS = [
@@ -27,7 +27,7 @@ PHOTOS = [
     ("DSC07806.jpg", True),
 ]
 
-CANVAS = (420, 300)          # GIF size (shown at ~300px wide, so this stays sharp on retina)
+CANVAS = (420, 300)          # image size (shown at ~300px wide, so this stays sharp on retina)
 CARD = (288, 192)            # photo size on the card (3:2)
 BORDER = 5                   # white print border
 FPS = 14
@@ -114,30 +114,10 @@ def main():
 
             frames.append(canvas)
 
-    # One palette (255 colors + 1 transparent) built from every photo's resting frame: colors stay
-    # steady from frame to frame, and dithering hides banding in skies and gradients.
-    per = HOLD + FLICK
-    rest = [frames[i * per + HOLD - 1].convert("RGB") for i in range(n)]
-    sample = Image.new("RGB", (CANVAS[0], CANVAS[1] * len(rest)))
-    for k, fr in enumerate(rest):
-        sample.paste(fr, (0, CANVAS[1] * k))
-    palette = sample.quantize(colors=255, method=Image.MEDIANCUT)
-    TRANSPARENT = 255
-    gif_frames = []
-    for fr in frames:
-        q = fr.convert("RGB").quantize(palette=palette, dither=Image.FLOYDSTEINBERG)
-        clear = fr.getchannel("A").point(lambda v: 255 if v < 128 else 0)
-        q.paste(TRANSPARENT, mask=clear)
-        q.info["transparency"] = TRANSPARENT
-        gif_frames.append(q)
-
+    # Animated WebP: full color with smooth transparent edges, at a fraction of a GIF's size.
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    durations = []
-    for i in range(n):
-        durations += [int(1000 / FPS)] * (HOLD + FLICK)
-    gif_frames[0].save(
-        OUT, save_all=True, append_images=gif_frames[1:], duration=durations, loop=0,
-        optimize=False, transparency=TRANSPARENT, disposal=2,  # 2 = clear each frame, needed with transparency
+    frames[0].save(
+        OUT, save_all=True, append_images=frames[1:], duration=int(1000 / FPS), loop=0, quality=75, method=6,
     )
     print(f"wrote {OUT.relative_to(ROOT)}: {len(frames)} frames, {OUT.stat().st_size / 1024:.0f} KB")
 

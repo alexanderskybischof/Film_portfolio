@@ -166,6 +166,15 @@
     ],
     "ratio": 0.6679
   },
+  "/SakuraHeadshots - 01.jpg": {
+    "base": "/img/sakuraheadshots-01",
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "ratio": 0.6679
+  },
   "/Screenshot 2026-09-25 at 6.42.59 PM.png": {
     "base": "/img/screenshot-2026-09-25-at-6-42-59-pm",
     "widths": [
@@ -327,6 +336,24 @@
       1412
     ],
     "ratio": 1.5021
+  },
+  "/cole1 - 18.jpg": {
+    "base": "/img/cole1-18",
+    "widths": [
+      640,
+      1280,
+      1721
+    ],
+    "ratio": 0.6681
+  },
+  "/cole1 - 33.jpg": {
+    "base": "/img/cole1-33",
+    "widths": [
+      640,
+      1280,
+      1721
+    ],
+    "ratio": 0.6681
   },
   "/hd1.jpg": {
     "base": "/img/hd1",

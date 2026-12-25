@@ -39,7 +39,8 @@ type CursorSplash = {
 };
 
 const DotCursor: React.FC = () => {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
+  // Moved directly rather than through state, so mouse moves don't re-render anything.
+  const dotRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const [splashes, setSplashes] = useState<CursorSplash[]>([]);
@@ -51,7 +52,9 @@ const DotCursor: React.FC = () => {
         return;
       }
 
-      setPosition({ x: event.clientX, y: event.clientY });
+      if (dotRef.current) {
+        dotRef.current.style.translate = `${event.clientX}px ${event.clientY}px`;
+      }
       setIsVisible(true);
     };
 
@@ -107,8 +110,8 @@ const DotCursor: React.FC = () => {
   return (
     <>
       <div
+        ref={dotRef}
         className={`dot-cursor${isVisible ? ' dot-cursor--visible' : ''}${isPressed ? ' dot-cursor--pressed' : ''}`}
-        style={{ left: position.x, top: position.y }}
         aria-hidden="true"
       />
       {splashes.map((splash) => (

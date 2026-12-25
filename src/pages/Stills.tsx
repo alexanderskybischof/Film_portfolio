@@ -19,7 +19,7 @@ type Still = {
   cropMode?: 'zoom';
 };
 
-const tagOrder = ['event', 'food', 'doc', 'outdoors', 'indoors', 'commercial'];
+const tagOrder = ['event', 'food', 'doc', 'outdoors', 'indoors', 'commercial', 'headshots'];
 
 const stills: Still[] = [
   {
@@ -43,6 +43,13 @@ const stills: Still[] = [
     src: '/Kuro1.jpg',
     alt: { en: 'Kuro Bar & Dining, Sydney, April 19, 2026', ja: 'Kuro Bar & Dining, Sydney, 2026年4月19日' },
     tags: ['food', 'indoors', 'commercial'],
+  },
+  {
+    id: 'cole-18',
+    src: '/cole1 - 18.jpg',
+    alt: { en: 'Two musicians with folded arms against a weathered copper door', ja: '古びた銅の扉の前で腕を組む二人のミュージシャン' },
+    tags: ['headshots'],
+    orientation: 'portrait',
   },
   {
     id: 'jsa-gm1-2026-09-15-010',
@@ -97,6 +104,13 @@ const stills: Still[] = [
     tags: ['food', 'indoors', 'commercial'],
   },
   {
+    id: 'sakura-01',
+    src: '/SakuraHeadshots - 01.jpg',
+    alt: { en: 'Backlit portrait of a woman looking over her shoulder in a park', ja: '公園で肩越しに振り向く女性の逆光ポートレート' },
+    tags: ['headshots'],
+    orientation: 'portrait',
+  },
+  {
     id: 'jsa-gm1-2026-09-15-014',
     dateTaken: '2026-09-15',
     src: '/JSA GM1 - 014.jpg',
@@ -124,6 +138,13 @@ const stills: Still[] = [
     src: '/Photo Album 1 - 03.jpg',
     alt: { en: 'Classroom, September 4, 2026', ja: 'Classroom, 2026年9月4日' },
     tags: ['event', 'indoors'],
+    orientation: 'portrait',
+  },
+  {
+    id: 'cole-33',
+    src: '/cole1 - 33.jpg',
+    alt: { en: 'Musician in sunglasses sitting on steps with a guitar', ja: 'ギターを抱えて階段に座るサングラスのミュージシャン' },
+    tags: ['headshots'],
     orientation: 'portrait',
   },
   {
@@ -217,6 +238,7 @@ const tagNames: Record<string, { en: string; ja: string }> = {
   outdoors: { en: 'Outdoors', ja: '屋外' },
   indoors: { en: 'Indoors', ja: '屋内' },
   commercial: { en: 'Commercial', ja: 'コマーシャル' },
+  headshots: { en: 'Headshots', ja: 'ヘッドショット' },
 };
 
 const formatStillDate = (dateTaken: string) => {
